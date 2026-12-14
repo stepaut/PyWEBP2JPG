@@ -35,22 +35,27 @@ def convert_webp_to_jpg(input_file, output_file, quality=85):
         return False
 
 
-def batch_convert_webp_to_jpg(source_dir, quality, keepwebp=False):
-    # converted_dir = os.path.join(source_dir, 'converted')
-    # os.makedirs(converted_dir, exist_ok=True)
-    converted_dir = source_dir
+def batch_convert_webp_to_jpg(source_dir, quality, keepwebp=False, recursive=False):
+    def raise_walk_error(error):
+        raise error
 
-    for filename in os.listdir(source_dir):
-        if filename.lower().endswith('.webp'):
-            input_path = os.path.join(source_dir, filename)
-            output_filename = os.path.splitext(filename)[0] + '.jpg'
-            output_path = os.path.join(converted_dir, output_filename)
-            converted = convert_webp_to_jpg(input_path, output_path, quality)
-            if converted and not keepwebp:
-                try:
-                    os.remove(input_path)
-                except OSError as e:
-                    print(f"Error removing source WebP '{input_path}': {e}")
+    if recursive:
+        directories = os.walk(source_dir, onerror=raise_walk_error)
+    else:
+        directories = [(source_dir, [], os.listdir(source_dir))]
+
+    for directory, _, filenames in directories:
+        for filename in filenames:
+            if filename.lower().endswith('.webp'):
+                input_path = os.path.join(directory, filename)
+                output_filename = os.path.splitext(filename)[0] + '.jpg'
+                output_path = os.path.join(directory, output_filename)
+                converted = convert_webp_to_jpg(input_path, output_path, quality)
+                if converted and not keepwebp:
+                    try:
+                        os.remove(input_path)
+                    except OSError as e:
+                        print(f"Error removing source WebP '{input_path}': {e}")
 
 if __name__ == "__main__":
     import argparse
@@ -58,5 +63,6 @@ if __name__ == "__main__":
     parser.add_argument('source', type=str, help='Path to directory with .webp files')
     parser.add_argument('quality', nargs='?', default=85, type=int, help='Quality level for JPG compression (0-95)')
     parser.add_argument('--keepwebp', action='store_true', help='Keep source WebP files after conversion')
+    parser.add_argument('--recursive', action='store_true', help='Convert WebP files in subdirectories as well')
     args = parser.parse_args()
-    batch_convert_webp_to_jpg(args.source, args.quality, keepwebp=args.keepwebp)
+    batch_convert_webp_to_jpg(args.source, args.quality, keepwebp=args.keepwebp, recursive=args.recursive)
