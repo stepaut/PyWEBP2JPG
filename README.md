@@ -1,6 +1,6 @@
 # PyWEBP2JPG
 
-This script batch converts all .webp files in a specified directory to .jpg format. The results are saved in a `\converted` subdirectory inside the source folder.
+This script batch converts `.webp` files to `.jpg` in the same directory. By default, it deletes each source WebP after successfully saving its JPG.
 
 ## Requirements
 - Python 3.7+
@@ -13,10 +13,10 @@ This script batch converts all .webp files in a specified directory to .jpg form
    ```
 2. Run the script, specifying the path to the directory with .webp files. Optionally, you can specify JPG quality (0-95, default is 85):
    ```powershell
-   python main.py path\to\your\directory [quality]
+   python main.py "path\to\your\directory" [quality] [--keepwebp]
    ```
 
-3. All converted .jpg files will be saved in the `\converted` folder inside the specified directory.
-
-## Notes
-- If the `\converted` folder does not exist, it will be created automatically.
+3. Use `--keepwebp` to keep both the source WebP and the converted JPG.
+   ```powershell
+   python main.py "path\to\your\directory" --keepwebp
+   ```
